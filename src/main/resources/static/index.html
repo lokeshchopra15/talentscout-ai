@@ -29,20 +29,6 @@
             <p>Interactive resume &amp; JD analysis, interview Q&amp;A prep, scoring, and Excel reporting</p>
           </div>
         </div>
-
-        <div class="header-actions">
-          <button type="button" id="sampleBtn" class="ghost-btn" title="Preview interactive dashboard with sample candidates">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            <span>Preview Sample Report</span>
-          </button>
-
-          <div id="statusPill" class="status-pill" title="Backend service health status">
-            <span class="status-dot"></span>
-            <span id="statusText">Checking server...</span>
-          </div>
-        </div>
       </header>
 
       <nav class="workflow-stepper" aria-label="Analysis workflow steps">
@@ -131,7 +117,7 @@
       <section id="result" class="results-section" aria-live="polite"></section>
 
       <footer class="app-footer">
-        TalentSense &middot; Spring Boot &amp; LangChain4j &middot; Click <strong>Preview Sample Report</strong> anytime to test interactive filters &amp; Q&amp;A prep
+        TalentSense &middot; Spring Boot &amp; LangChain4j &middot; Supported formats: PDF, DOCX, TXT
       </footer>
     </main>
   </div>
@@ -150,7 +136,6 @@
     const readinessNote = document.getElementById('readinessNote');
     const analyzeBtn = document.getElementById('analyzeBtn');
     const resultEl = document.getElementById('result');
-    const sampleBtn = document.getElementById('sampleBtn');
     const appShell = document.getElementById('appShell');
     const bgImage = document.getElementById('bgImage');
     const toastContainer = document.getElementById('toastContainer');
@@ -158,7 +143,6 @@
     let selectedJd = null;
     let selectedResumes = [];
     let currentBatch = null;
-    let isDemoMode = false;
     let activeVerdictFilter = 'ALL';
     let searchQuery = '';
     let sortMode = 'score-desc';
@@ -363,25 +347,6 @@
       `;
     }
 
-    async function checkHealth() {
-      const pill = document.getElementById('statusPill');
-      const text = document.getElementById('statusText');
-      try {
-        const res = await fetch('/actuator/health');
-        const data = await res.json();
-        if (res.ok && data.status === 'UP') {
-          pill.classList.add('online');
-          text.textContent = 'Engine Online';
-        } else {
-          pill.classList.add('offline');
-          text.textContent = 'Service Degraded';
-        }
-      } catch {
-        pill.classList.add('offline');
-        text.textContent = 'Server Unreachable';
-      }
-    }
-
     function verdictClass(verdict) {
       const v = String(verdict || '').toLowerCase();
       if (v.includes('strong')) return 'verdict-strong';
@@ -406,7 +371,7 @@
 
     async function analyze() {
       if (!selectedJd || !selectedResumes.length) {
-        resultEl.innerHTML = `<div class="state-banner error"><strong>Missing documents:</strong> Upload 1 Job Description and at least 1 Resume (or click <em>Preview Sample Report</em> above).</div>`;
+        resultEl.innerHTML = `<div class="state-banner error"><strong>Missing documents:</strong> Upload 1 Job Description and at least 1 Resume before analyzing.</div>`;
         showToast('Upload a JD and at least one resume first');
         return;
       }
@@ -434,7 +399,6 @@
         if (!response.ok) {
           throw new Error(data.error || 'Analysis failed');
         }
-        isDemoMode = false;
         currentBatch = data;
         activeVerdictFilter = 'ALL';
         searchQuery = '';
@@ -541,7 +505,7 @@
       const weakCount = all.length - strongCount - modCount;
 
       const summaryHtml = `
-        <div class="summary-bar ${isDemoMode ? 'demo-mode' : ''}">
+        <div class="summary-bar">
           <div>
             <div class="summary-title">
               <span>${esc(currentBatch.message || 'Analysis completed')}</span>
@@ -744,71 +708,11 @@
 
     window.resetDashboard = function () {
       currentBatch = null;
-      isDemoMode = false;
       renderEmptyState();
       showToast('Returned to upload overview');
     };
 
-    sampleBtn.addEventListener('click', () => {
-      isDemoMode = true;
-      activeVerdictFilter = 'ALL';
-      searchQuery = '';
-      sortMode = 'score-desc';
-      currentBatch = {
-        message: 'Sample Preview (Demo Data — connect GEP_API_KEY for live AI analysis)',
-        excelFile: 'C:\\Users\\lokes\\Downloads\\candidate_analysis_sample.xlsx',
-        candidates: [
-          {
-            candidateName: 'Aarav Mehta',
-            matchScore: 89,
-            matchingSkills: 'Java 17, Spring Boot, REST APIs, PostgreSQL, Docker, Microservices',
-            missingSkills: 'Kubernetes, Kafka',
-            strengths: 'Strong backend architecture experience with Spring Boot 3 and clean API design.',
-            weaknesses: 'Limited hands-on event-streaming production scale.',
-            recommendation: 'Proceed directly to technical system design round.',
-            finalVerdict: 'Strong Fit',
-            interviewQuestions: [
-              { type: 'Technical', question: 'How do you handle idempotency and retries in Spring Boot REST microservices?', referenceAnswer: 'Use client-supplied idempotency keys persisted in Redis/DB with unique constraints and exponential backoff.' },
-              { type: 'Technical', question: 'How would you optimize a slow PostgreSQL query under high read concurrency?', referenceAnswer: 'Inspect EXPLAIN ANALYZE, add composite/covering indexes, tune HikariCP pool sizing, and cache hot reads.' },
-              { type: 'Behavioral', question: 'Describe a production incident you resolved under tight time pressure.', referenceAnswer: 'Look for structured root-cause isolation, clear stakeholder communication, rollback strategy, and postmortem prevention.' }
-            ]
-          },
-          {
-            candidateName: 'Priya Nair',
-            matchScore: 67,
-            matchingSkills: 'Java, Spring MVC, MySQL, Git, JUnit',
-            missingSkills: 'Spring Boot 3, Docker, Cloud Deployment',
-            strengths: 'Solid core Java fundamentals and consistent unit testing habits.',
-            weaknesses: 'Needs onboarding on containerization and modern cloud-native tooling.',
-            recommendation: 'Schedule screening call to gauge cloud learning velocity.',
-            finalVerdict: 'Moderate Fit',
-            interviewQuestions: [
-              { type: 'Technical', question: 'What are the key differences between Spring MVC and Spring Boot auto-configuration?', referenceAnswer: 'Spring Boot adds starter POMs, conditional auto-configuration (@ConditionalOnClass), embedded servers, and Actuator.' },
-              { type: 'Behavioral', question: 'Tell me about a time you learned a new technology quickly to unblock a project.', referenceAnswer: 'Look for self-directed learning, practical prototyping, and measurable delivery impact.' }
-            ]
-          },
-          {
-            candidateName: 'Rohan Kapoor',
-            matchScore: 41,
-            matchingSkills: 'HTML, CSS, Basic SQL',
-            missingSkills: 'Java 17, Spring Boot, REST APIs, Microservices, Docker',
-            strengths: 'Clean frontend fundamentals and collaborative teamwork.',
-            weaknesses: 'Lacks required Java and backend engineering experience.',
-            recommendation: 'Hold for frontend-focused roles instead of backend track.',
-            finalVerdict: 'Weak Fit',
-            interviewQuestions: [
-              { type: 'Technical', question: 'Explain how HTTP status codes distinguish client errors from server errors.', referenceAnswer: '4xx indicates client request issues (400, 401, 404); 5xx indicates server-side processing failures (500, 503).' },
-              { type: 'Behavioral', question: 'How do you handle feedback when switching to an unfamiliar tech stack?', referenceAnswer: 'Expect openness to mentorship, structured study, and incremental verification.' }
-            ]
-          }
-        ]
-      };
-      renderDashboard();
-      showToast('Loaded interactive sample report');
-    });
-
     renderEmptyState();
-    checkHealth();
   </script>
 </body>
 </html>
