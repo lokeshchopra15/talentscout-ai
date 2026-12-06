@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: talentscout-ai
+    name: talentsense
     runtime: docker
     plan: free
     healthCheckPath: /actuator/health
