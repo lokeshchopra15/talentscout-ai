@@ -1,0 +1,29 @@
+# TalentSense Candidate Evaluation Rubric Template
+version: "1.0.0"
+
+scoring:
+  scale_min: 0
+  scale_max: 100
+  verdict_thresholds:
+    strong_fit:
+      min_score: 75
+      label: "Strong Fit"
+    moderate_fit:
+      min_score: 50
+      max_score: 74
+      label: "Moderate Fit"
+    weak_fit:
+      max_score: 49
+      label: "Weak Fit"
+
+interview_questions:
+  technical_count: 5
+  behavioral_count: 3
+  require_reference_answer: true
+  grounding_sources:
+    - job_description
+    - candidate_resume
+
+guardrails:
+  forbid_protected_traits_inference: true
+  human_recruiter_final_decision: true

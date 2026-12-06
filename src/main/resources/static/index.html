@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css?v=3">
 </head>
 <body>
   <div class="bg-stage" aria-hidden="true">
@@ -20,7 +20,7 @@
       <header class="app-header">
         <div class="brand-group">
           <div class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
             </svg>
           </div>
@@ -51,7 +51,7 @@
           <div class="upload-card-head">
             <div class="upload-title-wrap">
               <div class="upload-badge-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                   <polyline points="14 2 14 8 20 8" />
                   <line x1="16" y1="13" x2="8" y2="13" />
@@ -78,7 +78,7 @@
           <div class="upload-card-head">
             <div class="upload-title-wrap">
               <div class="upload-badge-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                   <circle cx="9" cy="7" r="4" />
                   <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -107,7 +107,7 @@
           <span>Upload 1 job description and at least 1 resume to begin.</span>
         </div>
         <button type="button" id="analyzeBtn" class="analyze-btn" onclick="analyze()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
           </svg>
           <span>Analyze Candidates</span>
@@ -123,6 +123,46 @@
   </div>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <button type="button" id="chatFab" class="chat-fab" aria-label="Open TalentSense AI Assistant">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+    <span>Ask TalentSense AI</span>
+  </button>
+
+  <aside id="chatDrawer" class="chat-drawer" aria-label="TalentSense AI Assistant">
+    <div class="chat-header">
+      <div class="chat-header-title">
+        <div class="chat-avatar" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <h3>TalentSense AI Chat</h3>
+          <div id="chatContextBadge" class="chat-sub">Powered by Gemini AI</div>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button type="button" id="clearChatBtn" class="chat-icon-btn">Clear</button>
+        <button type="button" id="closeChatBtn" class="chat-icon-btn" aria-label="Close chat">&times;</button>
+      </div>
+    </div>
+
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <div class="chat-chips">
+      <button type="button" class="chat-chip" data-prompt="Generate 3 more technical questions for the top candidate">More Questions</button>
+      <button type="button" class="chat-chip" data-prompt="Compare the analyzed candidates and recommend who to interview first">Compare Candidates</button>
+      <button type="button" class="chat-chip" data-prompt="Draft a short interview invitation email">Draft Invite Email</button>
+    </div>
+
+    <div class="chat-input-row">
+      <textarea id="chatInput" class="chat-textarea" rows="1" placeholder="Say hello or ask about candidates, questions..."></textarea>
+      <button type="button" id="chatSendBtn" class="chat-send-btn">Send</button>
+    </div>
+  </aside>
 
   <script>
     const jdInput = document.getElementById('jdFile');
@@ -496,6 +536,7 @@
     function renderDashboard() {
       if (!currentBatch) return;
       setWorkflowStep(3);
+      updateChatContextBadge();
 
       const all = Array.isArray(currentBatch.candidates) ? currentBatch.candidates : [];
       const visible = getFilteredCandidates();
@@ -513,6 +554,7 @@
             <div class="summary-path-row">
               <span>Excel Report: <code>${esc(currentBatch.excelFile || 'Generated')}</code></span>
               <button type="button" class="copy-mini-btn" onclick="copyText(${JSON.stringify(currentBatch.excelFile || '')}, 'Excel path')">Copy Path</button>
+              <button type="button" class="copy-mini-btn" onclick="openChatWithPrompt('Generate 3 more technical questions for the top candidate')">Ask AI Assistant</button>
               <button type="button" class="copy-mini-btn" onclick="resetDashboard()">Reset</button>
             </div>
           </div>
@@ -709,9 +751,142 @@
     window.resetDashboard = function () {
       currentBatch = null;
       renderEmptyState();
+      updateChatContextBadge();
       showToast('Returned to upload overview');
     };
 
+    /* ======================================================================
+       TalentSense AI Chatbot Logic
+       ====================================================================== */
+    const chatFab = document.getElementById('chatFab');
+    const chatDrawer = document.getElementById('chatDrawer');
+    const closeChatBtn = document.getElementById('closeChatBtn');
+    const clearChatBtn = document.getElementById('clearChatBtn');
+    const chatMessagesEl = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    const chatContextBadge = document.getElementById('chatContextBadge');
+
+    let chatHistory = [];
+    let chatBusy = false;
+
+    function updateChatContextBadge() {
+      const count = Array.isArray(currentBatch?.candidates) ? currentBatch.candidates.length : 0;
+      chatContextBadge.textContent = count > 0
+        ? `Gemini AI • ${count} candidate${count > 1 ? 's' : ''} in context`
+        : 'Powered by Gemini AI';
+    }
+
+    function formatChatHtml(text) {
+      let safe = esc(text);
+      safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      return safe;
+    }
+
+    function appendChatMessage(role, text, isError = false) {
+      const div = document.createElement('div');
+      div.className = isError ? 'chat-msg error' : `chat-msg ${role}`;
+      if (role === 'assistant' && !isError) {
+        div.innerHTML = formatChatHtml(text);
+      } else {
+        div.textContent = text;
+      }
+      chatMessagesEl.appendChild(div);
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      return div;
+    }
+
+    function resetChatConversation() {
+      chatHistory = [];
+      chatMessagesEl.innerHTML = '';
+      appendChatMessage(
+        'assistant',
+        'Hi! I am TalentSense AI Assistant. You can say hello, ask general recruitment questions, generate more interview questions, or ask me to compare analyzed candidates!'
+      );
+      updateChatContextBadge();
+    }
+
+    function toggleChatDrawer(forceOpen) {
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !chatDrawer.classList.contains('open');
+      chatDrawer.classList.toggle('open', shouldOpen);
+      updateChatContextBadge();
+      if (shouldOpen) {
+        setTimeout(() => chatInput.focus(), 60);
+      }
+    }
+
+    window.openChatWithPrompt = function (promptText) {
+      toggleChatDrawer(true);
+      chatInput.value = promptText;
+      sendChatMessage();
+    };
+
+    async function sendChatMessage() {
+      if (chatBusy) return;
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      appendChatMessage('user', text);
+
+      const typingEl = appendChatMessage('assistant', 'Thinking...');
+      chatBusy = true;
+      chatSendBtn.disabled = true;
+
+      try {
+        const res = await fetch('/ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: text,
+            history: chatHistory,
+            candidates: Array.isArray(currentBatch?.candidates) ? currentBatch.candidates : [],
+            clientTime: new Date().toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Chat request failed');
+        }
+        const reply = data.reply || 'I could not generate a response right now.';
+        typingEl.innerHTML = formatChatHtml(reply);
+        chatHistory.push({ role: 'user', content: text });
+        chatHistory.push({ role: 'assistant', content: reply });
+      } catch (err) {
+        typingEl.className = 'chat-msg error';
+        typingEl.textContent = 'Error: ' + err.message;
+      } finally {
+        chatBusy = false;
+        chatSendBtn.disabled = false;
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+    }
+
+    chatFab.addEventListener('click', () => toggleChatDrawer());
+    closeChatBtn.addEventListener('click', () => toggleChatDrawer(false));
+    clearChatBtn.addEventListener('click', () => {
+      resetChatConversation();
+      showToast('Cleared chat conversation');
+    });
+
+    chatSendBtn.addEventListener('click', sendChatMessage);
+    chatInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+
+    document.querySelectorAll('.chat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chatInput.value = chip.dataset.prompt || '';
+        sendChatMessage();
+      });
+    });
+
+    resetChatConversation();
     renderEmptyState();
   </script>
 </body>

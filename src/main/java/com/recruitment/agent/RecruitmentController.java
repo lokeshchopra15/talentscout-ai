@@ -13,4 +13,8 @@ public class RecruitmentController {
                                         @RequestPart("files") MultipartFile[] files) throws Exception {
         return service.analyzeDocuments(jdFile, files);
     }
+    @PostMapping("/chat")
+    public ChatResponse chat(@RequestBody ChatRequest request) {
+        return new ChatResponse(service.chat(request));
+    }
 }

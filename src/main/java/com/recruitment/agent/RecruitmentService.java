@@ -4,6 +4,8 @@ import dev.langchain4j.model.openai.OpenAiChatModel;
 import java.io.FileOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.poi.ss.usermodel.*;
@@ -49,6 +51,49 @@ JOB DESCRIPTION:\n%s\nRESUME:\n%s
         Path output = reportDirectory.resolve(fileName);
         writeExcel(results, output);
         return new AnalysisBatchResponse("Analysis completed", output.toString(), results);
+    }
+    public String chat(ChatRequest request) {
+        if (request == null || request.message() == null || request.message().isBlank()) {
+            throw new IllegalArgumentException("Please enter a message.");
+        }
+        String currentDateTime = (request.clientTime() != null && !request.clientTime().isBlank())
+                ? request.clientTime().trim()
+                : ZonedDateTime.now().format(DateTimeFormatter.RFC_1123_DATE_TIME);
+        StringBuilder prompt = new StringBuilder();
+        prompt.append("""
+You are TalentSense AI Assistant, a friendly, articulate, and helpful recruitment assistant.
+- Current Date & Time: %s. Always use this exact date and time if the user asks for today's date, day, or time.
+- If the recruiter greets you or makes casual conversation (e.g., "hello", "what's up", "how are you doing"), respond warmly and naturally first, then briefly mention how you can help (evaluating candidates, generating extra technical/behavioral questions, comparing resumes, or drafting outreach messages).
+- If analyzed candidate data is provided below, use those exact details when answering questions, comparing candidates, or generating additional interview questions and reference answers.
+- Keep responses clear, well-structured, and concise. Do not infer protected traits; final hiring decisions remain with the recruiter.
+""".formatted(currentDateTime));
+        if (request.candidates() != null && !request.candidates().isEmpty()) {
+            prompt.append("\nANALYZED CANDIDATES CONTEXT:\n");
+            for (CandidateAnalysis c : request.candidates()) {
+                prompt.append("- Name: ").append(c.getCandidateName())
+                      .append(" | Score: ").append(c.getMatchScore())
+                      .append(" | Verdict: ").append(c.getFinalVerdict())
+                      .append(" | Matching Skills: ").append(c.getMatchingSkills())
+                      .append(" | Missing Skills: ").append(c.getMissingSkills())
+                      .append(" | Strengths: ").append(c.getStrengths())
+                      .append(" | Weaknesses: ").append(c.getWeaknesses())
+                      .append(" | Recommendation: ").append(c.getRecommendation())
+                      .append("\n");
+            }
+        }
+        if (request.history() != null && !request.history().isEmpty()) {
+            prompt.append("\nRECENT CONVERSATION:\n");
+            int start = Math.max(0, request.history().size() - 10);
+            for (int i = start; i < request.history().size(); i++) {
+                ChatRequest.ChatTurn turn = request.history().get(i);
+                if (turn != null && turn.content() != null && !turn.content().isBlank()) {
+                    String speaker = "assistant".equalsIgnoreCase(turn.role()) ? "Assistant" : "Recruiter";
+                    prompt.append(speaker).append(": ").append(turn.content().trim()).append("\n");
+                }
+            }
+        }
+        prompt.append("\nRecruiter: ").append(request.message().trim()).append("\nAssistant:");
+        return model.generate(prompt.toString()).trim();
     }
     private void writeExcel(List<CandidateAnalysis> list, Path output) throws Exception {
         try (XSSFWorkbook wb = new XSSFWorkbook(); FileOutputStream out = new FileOutputStream(output.toFile())) {

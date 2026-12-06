@@ -1,0 +1,12 @@
+{
+  "name": "talentsense-quality-and-secret-gate",
+  "description": "Scans modified or generated files to prevent accidental exposure of API keys (GEP_API_KEY, Gemini, OpenAI) or secrets.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "command": "python .apm/hooks/scripts/secret_guard_hook.py"
+      }
+    ]
+  }
+}
