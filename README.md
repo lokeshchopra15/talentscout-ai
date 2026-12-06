@@ -1,4 +1,4 @@
-# TalentScout AI - Final Package
+# TalentSense - Final Package
 
 ## Included enhancements
 1. Generates 5 technical and 3 behavioral questions with reference answers, grounded in the uploaded resume and JD.
