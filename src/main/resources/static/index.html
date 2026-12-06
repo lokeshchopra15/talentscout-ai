@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalentScout AI — Interactive Recruitment Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="bg-stage" aria-hidden="true">
+    <div id="bgImage" class="bg-image"></div>
+    <div class="bg-overlay"></div>
+  </div>
+
+  <div class="page-wrapper">
+    <main id="appShell" class="app-shell">
+      <header class="app-header">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>TalentScout AI</h1>
+            <p>Interactive resume &amp; JD analysis, interview Q&amp;A prep, scoring, and Excel reporting</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="sampleBtn" class="ghost-btn" title="Preview interactive dashboard with sample candidates">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>Preview Sample Report</span>
+          </button>
+
+          <div id="statusPill" class="status-pill" title="Backend service health status">
+            <span class="status-dot"></span>
+            <span id="statusText">Checking server...</span>
+          </div>
+        </div>
+      </header>
+
+      <nav class="workflow-stepper" aria-label="Analysis workflow steps">
+        <div id="step1" class="step-pill active">
+          <span class="step-num">1</span>
+          <span>Upload JD &amp; Resumes</span>
+        </div>
+        <div id="step2" class="step-pill">
+          <span class="step-num">2</span>
+          <span>AI Screening &amp; Scoring</span>
+        </div>
+        <div id="step3" class="step-pill">
+          <span class="step-num">3</span>
+          <span>Review Insights &amp; Q&amp;A</span>
+        </div>
+      </nav>
+
+      <section class="upload-grid" aria-label="Document upload controls">
+        <div id="jdCard" class="upload-card">
+          <div class="upload-card-head">
+            <div class="upload-title-wrap">
+              <div class="upload-badge-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+              </div>
+              <div>
+                <h2>Job Description</h2>
+                <p class="upload-sub">Single document (.pdf, .docx, .txt)</p>
+              </div>
+            </div>
+            <button type="button" id="clearJdBtn" class="clear-btn" hidden>Clear</button>
+          </div>
+
+          <label class="drop-trigger" for="jdFile">
+            <span class="drop-trigger-text">Drag &amp; drop JD here, or <strong>browse</strong></span>
+            <span class="browse-chip">Choose File</span>
+          </label>
+          <input class="visually-hidden-input" type="file" id="jdFile" accept=".pdf,.docx,.txt">
+          <div id="jdFileList" class="file-list" aria-live="polite"></div>
+        </div>
+
+        <div id="resumesCard" class="upload-card">
+          <div class="upload-card-head">
+            <div class="upload-title-wrap">
+              <div class="upload-badge-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div>
+                <h2>Candidate Resumes</h2>
+                <p class="upload-sub">Add one or multiple resumes (.pdf, .docx, .txt)</p>
+              </div>
+            </div>
+            <button type="button" id="clearResumesBtn" class="clear-btn" hidden>Clear All</button>
+          </div>
+
+          <label class="drop-trigger" for="files">
+            <span class="drop-trigger-text">Drag &amp; drop resumes, or <strong>add files</strong></span>
+            <span class="browse-chip">Add Resumes</span>
+          </label>
+          <input class="visually-hidden-input" type="file" id="files" accept=".pdf,.docx,.txt" multiple>
+          <div id="resumeFileList" class="file-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div class="action-bar">
+        <div id="readinessNote" class="readiness-note">
+          <span>Upload 1 job description and at least 1 resume to begin.</span>
+        </div>
+        <button type="button" id="analyzeBtn" class="analyze-btn" onclick="analyze()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Analyze Candidates</span>
+        </button>
+      </div>
+
+      <section id="result" class="results-section" aria-live="polite"></section>
+
+      <footer class="app-footer">
+        TalentScout AI &middot; Spring Boot &amp; LangChain4j &middot; Click <strong>Preview Sample Report</strong> anytime to test interactive filters &amp; Q&amp;A prep
+      </footer>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    const jdInput = document.getElementById('jdFile');
+    const resumesInput = document.getElementById('files');
+    const jdCard = document.getElementById('jdCard');
+    const resumesCard = document.getElementById('resumesCard');
+    const jdFileList = document.getElementById('jdFileList');
+    const resumeFileList = document.getElementById('resumeFileList');
+    const clearJdBtn = document.getElementById('clearJdBtn');
+    const clearResumesBtn = document.getElementById('clearResumesBtn');
+    const readinessNote = document.getElementById('readinessNote');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resultEl = document.getElementById('result');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const appShell = document.getElementById('appShell');
+    const bgImage = document.getElementById('bgImage');
+    const toastContainer = document.getElementById('toastContainer');
+
+    let selectedJd = null;
+    let selectedResumes = [];
+    let currentBatch = null;
+    let isDemoMode = false;
+    let activeVerdictFilter = 'ALL';
+    let searchQuery = '';
+    let sortMode = 'score-desc';
+
+    /* Interactive cursor spotlight & subtle background parallax */
+    window.addEventListener('pointermove', e => {
+      const rect = appShell.getBoundingClientRect();
+      appShell.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      appShell.style.setProperty('--my', `${e.clientY - rect.top}px`);
+
+      const px = ((e.clientX / window.innerWidth) - 0.5) * -14;
+      const py = ((e.clientY / window.innerHeight) - 0.5) * -14;
+      bgImage.style.setProperty('--px', `${px.toFixed(1)}px`);
+      bgImage.style.setProperty('--py', `${py.toFixed(1)}px`);
+    });
+
+    function showToast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function fileExt(name) {
+      const parts = String(name || '').split('.');
+      return parts.length > 1 ? parts.pop().toUpperCase() : 'DOC';
+    }
+
+    function setWorkflowStep(activeStep) {
+      const steps = [1, 2, 3];
+      steps.forEach(num => {
+        const el = document.getElementById('step' + num);
+        el.classList.remove('active', 'done');
+        if (num < activeStep) el.classList.add('done');
+        else if (num === activeStep) el.classList.add('active');
+      });
+    }
+
+    function syncFileUI() {
+      jdCard.classList.toggle('has-files', Boolean(selectedJd));
+      clearJdBtn.hidden = !selectedJd;
+      jdFileList.innerHTML = selectedJd ? `
+        <div class="file-item">
+          <div class="file-item-meta">
+            <span class="file-ext">${esc(fileExt(selectedJd.name))}</span>
+            <span class="file-item-name" title="${esc(selectedJd.name)}">${esc(selectedJd.name)}</span>
+          </div>
+          <div class="file-item-right">
+            <span class="file-item-size">${formatSize(selectedJd.size)}</span>
+            <button type="button" class="remove-file-btn" aria-label="Remove JD" onclick="removeJd()">&times;</button>
+          </div>
+        </div>
+      ` : '';
+
+      resumesCard.classList.toggle('has-files', selectedResumes.length > 0);
+      clearResumesBtn.hidden = selectedResumes.length === 0;
+      resumeFileList.innerHTML = selectedResumes.map((file, idx) => `
+        <div class="file-item">
+          <div class="file-item-meta">
+            <span class="file-ext">${esc(fileExt(file.name))}</span>
+            <span class="file-item-name" title="${esc(file.name)}">${esc(file.name)}</span>
+          </div>
+          <div class="file-item-right">
+            <span class="file-item-size">${formatSize(file.size)}</span>
+            <button type="button" class="remove-file-btn" aria-label="Remove ${esc(file.name)}" onclick="removeResume(${idx})">&times;</button>
+          </div>
+        </div>
+      `).join('');
+
+      if (selectedJd && selectedResumes.length > 0) {
+        readinessNote.classList.add('ready');
+        readinessNote.textContent = `Ready: ${selectedResumes.length} resume${selectedResumes.length > 1 ? 's' : ''} matched against "${selectedJd.name}"`;
+      } else {
+        readinessNote.classList.remove('ready');
+        readinessNote.textContent = 'Upload 1 job description and at least 1 resume to begin.';
+      }
+    }
+
+    window.removeJd = function () {
+      selectedJd = null;
+      jdInput.value = '';
+      syncFileUI();
+      showToast('Removed Job Description');
+    };
+
+    window.removeResume = function (index) {
+      const removed = selectedResumes.splice(index, 1);
+      resumesInput.value = '';
+      syncFileUI();
+      if (removed[0]) showToast(`Removed ${removed[0].name}`);
+    };
+
+    function addResumes(fileList) {
+      let addedCount = 0;
+      Array.from(fileList || []).forEach(file => {
+        const exists = selectedResumes.some(f => f.name === file.name && f.size === file.size);
+        if (!exists) {
+          selectedResumes.push(file);
+          addedCount++;
+        }
+      });
+      syncFileUI();
+      if (addedCount > 0) {
+        showToast(`Added ${addedCount} resume${addedCount > 1 ? 's' : ''}`);
+      }
+    }
+
+    jdInput.addEventListener('change', () => {
+      if (jdInput.files[0]) {
+        selectedJd = jdInput.files[0];
+        syncFileUI();
+        showToast(`JD loaded: ${selectedJd.name}`);
+      }
+    });
+
+    resumesInput.addEventListener('change', () => {
+      addResumes(resumesInput.files);
+      resumesInput.value = '';
+    });
+
+    clearJdBtn.addEventListener('click', window.removeJd);
+    clearResumesBtn.addEventListener('click', () => {
+      selectedResumes = [];
+      resumesInput.value = '';
+      syncFileUI();
+      showToast('Cleared all resumes');
+    });
+
+    function wireDropzone(cardEl, multiple) {
+      ['dragenter', 'dragover'].forEach(evt => {
+        cardEl.addEventListener(evt, e => {
+          e.preventDefault();
+          cardEl.classList.add('drag-over');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evt => {
+        cardEl.addEventListener(evt, e => {
+          e.preventDefault();
+          cardEl.classList.remove('drag-over');
+        });
+      });
+
+      cardEl.addEventListener('drop', e => {
+        const dropped = e.dataTransfer?.files;
+        if (!dropped || !dropped.length) return;
+        if (multiple) {
+          addResumes(dropped);
+        } else {
+          selectedJd = dropped[0];
+          syncFileUI();
+          showToast(`JD loaded: ${selectedJd.name}`);
+        }
+      });
+    }
+
+    wireDropzone(jdCard, false);
+    wireDropzone(resumesCard, true);
+
+    function renderEmptyState() {
+      setWorkflowStep(1);
+      resultEl.innerHTML = `
+        <div class="empty-state">
+          <div class="feature-tile">
+            <span class="feature-tile-num">01 / Screening</span>
+            <h3>Match Score &amp; Skill Gaps</h3>
+            <p>Evaluates every resume against the JD with visual score rings, skill chips, and fit verdicts.</p>
+          </div>
+          <div class="feature-tile">
+            <span class="feature-tile-num">02 / Interviews</span>
+            <h3>Interactive Q&amp;A Prep</h3>
+            <p>5 technical + 3 behavioral questions per candidate with answer reveal toggles and one-click copy.</p>
+          </div>
+          <div class="feature-tile">
+            <span class="feature-tile-num">03 / Export</span>
+            <h3>Structured Excel Report</h3>
+            <p>Automatically builds a formatted <code>.xlsx</code> report with full scoring and reference answers.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function checkHealth() {
+      const pill = document.getElementById('statusPill');
+      const text = document.getElementById('statusText');
+      try {
+        const res = await fetch('/actuator/health');
+        const data = await res.json();
+        if (res.ok && data.status === 'UP') {
+          pill.classList.add('online');
+          text.textContent = 'Engine Online';
+        } else {
+          pill.classList.add('offline');
+          text.textContent = 'Service Degraded';
+        }
+      } catch {
+        pill.classList.add('offline');
+        text.textContent = 'Server Unreachable';
+      }
+    }
+
+    function verdictClass(verdict) {
+      const v = String(verdict || '').toLowerCase();
+      if (v.includes('strong')) return 'verdict-strong';
+      if (v.includes('moderate')) return 'verdict-moderate';
+      return 'verdict-weak';
+    }
+
+    function scoreStrokeColor(score) {
+      if (score >= 75) return '#34d399';
+      if (score >= 50) return '#fbbf24';
+      return '#f87171';
+    }
+
+    function renderSkillChips(csv, type) {
+      const items = String(csv || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (!items.length) return `<span class="insight-text">None listed</span>`;
+      return `<div class="skill-chips">${items.map(s => `<span class="skill-chip ${type}">${type === 'match' ? '&#10003; ' : '! '}${esc(s)}</span>`).join('')}</div>`;
+    }
+
+    async function analyze() {
+      if (!selectedJd || !selectedResumes.length) {
+        resultEl.innerHTML = `<div class="state-banner error"><strong>Missing documents:</strong> Upload 1 Job Description and at least 1 Resume (or click <em>Preview Sample Report</em> above).</div>`;
+        showToast('Upload a JD and at least one resume first');
+        return;
+      }
+
+      setWorkflowStep(2);
+      analyzeBtn.disabled = true;
+      analyzeBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Analyzing ${selectedResumes.length} candidate${selectedResumes.length > 1 ? 's' : ''}...</span>`;
+      resultEl.innerHTML = `
+        <div class="loading-box">
+          <div class="loading-head">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Extracting text, scoring candidates against "${esc(selectedJd.name)}", and generating Q&amp;A + Excel report...</span>
+          </div>
+          <div class="progress-track"><div class="progress-bar-indeterminate"></div></div>
+        </div>
+      `;
+
+      const formData = new FormData();
+      formData.append('jdFile', selectedJd);
+      selectedResumes.forEach(file => formData.append('files', file));
+
+      try {
+        const response = await fetch('/ai/upload', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || 'Analysis failed');
+        }
+        isDemoMode = false;
+        currentBatch = data;
+        activeVerdictFilter = 'ALL';
+        searchQuery = '';
+        renderDashboard();
+        showToast('Candidate analysis completed');
+      } catch (err) {
+        setWorkflowStep(1);
+        resultEl.innerHTML = `<div class="state-banner error"><strong>Analysis error:</strong> ${esc(err.message)}</div>`;
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Analyze Candidates</span>
+        `;
+      }
+    }
+
+    function getFilteredCandidates() {
+      const list = Array.isArray(currentBatch?.candidates) ? [...currentBatch.candidates] : [];
+      const filtered = list.filter(c => {
+        const verdictMatch = activeVerdictFilter === 'ALL'
+          || String(c.finalVerdict || '').toLowerCase().includes(activeVerdictFilter.toLowerCase());
+        const q = searchQuery.trim().toLowerCase();
+        const textMatch = !q
+          || String(c.candidateName || '').toLowerCase().includes(q)
+          || String(c.matchingSkills || '').toLowerCase().includes(q)
+          || String(c.missingSkills || '').toLowerCase().includes(q)
+          || String(c.strengths || '').toLowerCase().includes(q);
+        return verdictMatch && textMatch;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortMode === 'score-asc') return (Number(a.matchScore) || 0) - (Number(b.matchScore) || 0);
+        if (sortMode === 'name-asc') return String(a.candidateName || '').localeCompare(String(b.candidateName || ''));
+        return (Number(b.matchScore) || 0) - (Number(a.matchScore) || 0);
+      });
+
+      return filtered;
+    }
+
+    window.copyText = async function (text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied ${label}`);
+      } catch {
+        showToast(`Unable to copy ${label}`);
+      }
+    };
+
+    window.toggleQaPanel = function (idx) {
+      const body = document.getElementById(`qa-body-${idx}`);
+      const btn = document.getElementById(`qa-toggle-${idx}`);
+      if (!body || !btn) return;
+      const open = body.classList.toggle('open');
+      btn.textContent = open ? 'Hide Interview Q&A' : btn.dataset.closedLabel;
+    };
+
+    window.filterQaTab = function (cardIdx, tab, btnEl) {
+      const body = document.getElementById(`qa-body-${cardIdx}`);
+      if (!body) return;
+      body.querySelectorAll('.qa-tab').forEach(t => t.classList.remove('active'));
+      btnEl.classList.add('active');
+      body.querySelectorAll('.qa-item').forEach(item => {
+        const itemType = item.dataset.qtype;
+        item.style.display = (tab === 'all' || itemType === tab) ? '' : 'none';
+      });
+    };
+
+    window.toggleAnswersMode = function (cardIdx, btnEl) {
+      const body = document.getElementById(`qa-body-${cardIdx}`);
+      if (!body) return;
+      const hiddenNow = btnEl.dataset.hidden === 'true';
+      body.querySelectorAll('.qa-answer-box').forEach(box => {
+        box.classList.toggle('hidden-answer', !hiddenNow);
+      });
+      btnEl.dataset.hidden = String(!hiddenNow);
+      btnEl.textContent = hiddenNow ? 'Hide Answers (Practice Mode)' : 'Show Reference Answers';
+    };
+
+    window.scrollToCard = function (idx) {
+      const card = document.getElementById(`candidate-card-${idx}`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const body = document.getElementById(`qa-body-${idx}`);
+        const btn = document.getElementById(`qa-toggle-${idx}`);
+        if (body && !body.classList.contains('open')) {
+          body.classList.add('open');
+          if (btn) btn.textContent = 'Hide Interview Q&A';
+        }
+      }
+    };
+
+    function renderDashboard() {
+      if (!currentBatch) return;
+      setWorkflowStep(3);
+
+      const all = Array.isArray(currentBatch.candidates) ? currentBatch.candidates : [];
+      const visible = getFilteredCandidates();
+      const avgScore = all.length ? Math.round(all.reduce((s, c) => s + (Number(c.matchScore) || 0), 0) / all.length) : 0;
+      const strongCount = all.filter(c => String(c.finalVerdict || '').toLowerCase().includes('strong')).length;
+      const modCount = all.filter(c => String(c.finalVerdict || '').toLowerCase().includes('moderate')).length;
+      const weakCount = all.length - strongCount - modCount;
+
+      const summaryHtml = `
+        <div class="summary-bar ${isDemoMode ? 'demo-mode' : ''}">
+          <div>
+            <div class="summary-title">
+              <span>${esc(currentBatch.message || 'Analysis completed')}</span>
+            </div>
+            <div class="summary-path-row">
+              <span>Excel Report: <code>${esc(currentBatch.excelFile || 'Generated')}</code></span>
+              <button type="button" class="copy-mini-btn" onclick="copyText(${JSON.stringify(currentBatch.excelFile || '')}, 'Excel path')">Copy Path</button>
+              <button type="button" class="copy-mini-btn" onclick="resetDashboard()">Reset</button>
+            </div>
+          </div>
+          <div class="summary-stats">
+            <div class="stat-chip">Candidates: <strong>${all.length}</strong></div>
+            <div class="stat-chip">Avg Score: <strong>${avgScore}%</strong></div>
+            <div class="stat-chip">Strong Fit: <strong>${strongCount}</strong></div>
+          </div>
+        </div>
+      `;
+
+      const toolbarHtml = `
+        <div class="results-toolbar">
+          <div class="filter-pills">
+            <button type="button" class="filter-pill ${activeVerdictFilter === 'ALL' ? 'active' : ''}" data-filter="ALL">All (${all.length})</button>
+            <button type="button" class="filter-pill ${activeVerdictFilter === 'Strong' ? 'active' : ''}" data-filter="Strong">Strong Fit (${strongCount})</button>
+            <button type="button" class="filter-pill ${activeVerdictFilter === 'Moderate' ? 'active' : ''}" data-filter="Moderate">Moderate Fit (${modCount})</button>
+            <button type="button" class="filter-pill ${activeVerdictFilter === 'Weak' ? 'active' : ''}" data-filter="Weak">Weak Fit (${weakCount})</button>
+          </div>
+          <div class="toolbar-controls">
+            <input id="searchInput" class="search-input" type="search" placeholder="Search name or skill..." value="${esc(searchQuery)}">
+            <select id="sortSelect" class="sort-select" aria-label="Sort candidates">
+              <option value="score-desc" ${sortMode === 'score-desc' ? 'selected' : ''}>Score: High &rarr; Low</option>
+              <option value="score-asc" ${sortMode === 'score-asc' ? 'selected' : ''}>Score: Low &rarr; High</option>
+              <option value="name-asc" ${sortMode === 'name-asc' ? 'selected' : ''}>Name: A &rarr; Z</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      const tableHtml = visible.length ? `
+        <div class="table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Score</th>
+                <th>Strengths</th>
+                <th>Missing Skills</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${visible.map((c, idx) => `
+                <tr onclick="scrollToCard(${idx})" title="Click to jump to detailed card">
+                  <td><strong>${esc(c.candidateName)}</strong></td>
+                  <td><strong>${Number(c.matchScore) || 0}%</strong></td>
+                  <td>${esc(c.strengths)}</td>
+                  <td>${esc(c.missingSkills)}</td>
+                  <td><span class="verdict-pill ${verdictClass(c.finalVerdict)}">${esc(c.finalVerdict)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : `<div class="state-banner error">No candidates match your current filter or search query.</div>`;
+
+      const radius = 22;
+      const circumference = 2 * Math.PI * radius;
+
+      const cardsHtml = `
+        <div class="candidate-cards">
+          ${visible.map((c, idx) => {
+            const score = Math.max(0, Math.min(100, Number(c.matchScore) || 0));
+            const offset = circumference - (score / 100) * circumference;
+            const questions = Array.isArray(c.interviewQuestions) ? c.interviewQuestions : [];
+            const techCount = questions.filter(q => String(q.type || '').toLowerCase() !== 'behavioral').length;
+            const behCount = questions.length - techCount;
+            const qaText = questions.map((q, i) => `${i + 1}. [${q.type}] ${q.question}\nAnswer: ${q.referenceAnswer}`).join('\n\n');
+
+            return `
+              <article id="candidate-card-${idx}" class="candidate-card">
+                <div class="candidate-card-top">
+                  <div class="candidate-identity">
+                    <div class="score-ring" aria-label="Match score ${score}%">
+                      <svg viewBox="0 0 56 56">
+                        <circle class="score-ring-bg" cx="28" cy="28" r="${radius}"></circle>
+                        <circle class="score-ring-fg" cx="28" cy="28" r="${radius}"
+                          stroke="${scoreStrokeColor(score)}"
+                          stroke-dasharray="${circumference.toFixed(2)}"
+                          stroke-dashoffset="${offset.toFixed(2)}"></circle>
+                      </svg>
+                      <span class="score-ring-label">${score}%</span>
+                    </div>
+                    <div>
+                      <h3 class="candidate-name">${esc(c.candidateName)}</h3>
+                      <p class="candidate-rec-line">${esc(c.recommendation || 'Review candidate details')}</p>
+                    </div>
+                  </div>
+                  <span class="verdict-pill ${verdictClass(c.finalVerdict)}">${esc(c.finalVerdict)}</span>
+                </div>
+
+                <div class="candidate-insights">
+                  <div class="insight-box">
+                    <div class="insight-label">Matching Skills</div>
+                    ${renderSkillChips(c.matchingSkills, 'match')}
+                  </div>
+                  <div class="insight-box">
+                    <div class="insight-label">Missing Skills</div>
+                    ${renderSkillChips(c.missingSkills, 'gap')}
+                  </div>
+                  <div class="insight-box">
+                    <div class="insight-label">Key Strengths</div>
+                    <div class="insight-text">${esc(c.strengths || 'N/A')}</div>
+                  </div>
+                  <div class="insight-box">
+                    <div class="insight-label">Gaps &amp; Weaknesses</div>
+                    <div class="insight-text">${esc(c.weaknesses || 'N/A')}</div>
+                  </div>
+                </div>
+
+                ${questions.length ? `
+                  <div class="qa-panel">
+                    <div class="qa-header">
+                      <button type="button" id="qa-toggle-${idx}" class="qa-toggle-btn"
+                        data-closed-label="Open Interview Q&amp;A (${questions.length})"
+                        onclick="toggleQaPanel(${idx})">
+                        Open Interview Q&amp;A (${questions.length})
+                      </button>
+                      <button type="button" class="copy-mini-btn" onclick="copyText(${JSON.stringify(qaText)}, 'interview Q&amp;A')">
+                        Copy All Q&amp;A
+                      </button>
+                    </div>
+
+                    <div id="qa-body-${idx}" class="qa-body">
+                      <div class="qa-tabs-row">
+                        <div class="qa-tabs">
+                          <button type="button" class="qa-tab active" onclick="filterQaTab(${idx}, 'all', this)">All (${questions.length})</button>
+                          <button type="button" class="qa-tab" onclick="filterQaTab(${idx}, 'technical', this)">Technical (${techCount})</button>
+                          <button type="button" class="qa-tab" onclick="filterQaTab(${idx}, 'behavioral', this)">Behavioral (${behCount})</button>
+                        </div>
+                        <button type="button" class="copy-mini-btn" data-hidden="false" onclick="toggleAnswersMode(${idx}, this)">
+                          Hide Answers (Practice Mode)
+                        </button>
+                      </div>
+
+                      <div class="qa-list">
+                        ${questions.map((q, qIdx) => {
+                          const isBeh = String(q.type || '').toLowerCase() === 'behavioral';
+                          return `
+                            <div class="qa-item" data-qtype="${isBeh ? 'behavioral' : 'technical'}">
+                              <div class="qa-item-top">
+                                <span class="qa-type ${isBeh ? 'behavioral' : ''}">${esc(q.type || 'Technical')} #${qIdx + 1}</span>
+                              </div>
+                              <div class="qa-question">${esc(q.question)}</div>
+                              <div class="qa-answer-box">
+                                <strong>Reference Answer:</strong> ${esc(q.referenceAnswer)}
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      resultEl.innerHTML = summaryHtml + toolbarHtml + tableHtml + cardsHtml;
+
+      resultEl.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeVerdictFilter = btn.dataset.filter;
+          renderDashboard();
+        });
+      });
+
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) {
+        searchEl.addEventListener('input', e => {
+          searchQuery = e.target.value;
+          const pos = e.target.selectionStart;
+          renderDashboard();
+          const refreshed = document.getElementById('searchInput');
+          if (refreshed) {
+            refreshed.focus();
+            refreshed.setSelectionRange(pos, pos);
+          }
+        });
+      }
+
+      const sortEl = document.getElementById('sortSelect');
+      if (sortEl) {
+        sortEl.addEventListener('change', e => {
+          sortMode = e.target.value;
+          renderDashboard();
+        });
+      }
+    }
+
+    window.resetDashboard = function () {
+      currentBatch = null;
+      isDemoMode = false;
+      renderEmptyState();
+      showToast('Returned to upload overview');
+    };
+
+    sampleBtn.addEventListener('click', () => {
+      isDemoMode = true;
+      activeVerdictFilter = 'ALL';
+      searchQuery = '';
+      sortMode = 'score-desc';
+      currentBatch = {
+        message: 'Sample Preview (Demo Data — connect GEP_API_KEY for live AI analysis)',
+        excelFile: 'C:\\Users\\lokes\\Downloads\\candidate_analysis_sample.xlsx',
+        candidates: [
+          {
+            candidateName: 'Aarav Mehta',
+            matchScore: 89,
+            matchingSkills: 'Java 17, Spring Boot, REST APIs, PostgreSQL, Docker, Microservices',
+            missingSkills: 'Kubernetes, Kafka',
+            strengths: 'Strong backend architecture experience with Spring Boot 3 and clean API design.',
+            weaknesses: 'Limited hands-on event-streaming production scale.',
+            recommendation: 'Proceed directly to technical system design round.',
+            finalVerdict: 'Strong Fit',
+            interviewQuestions: [
+              { type: 'Technical', question: 'How do you handle idempotency and retries in Spring Boot REST microservices?', referenceAnswer: 'Use client-supplied idempotency keys persisted in Redis/DB with unique constraints and exponential backoff.' },
+              { type: 'Technical', question: 'How would you optimize a slow PostgreSQL query under high read concurrency?', referenceAnswer: 'Inspect EXPLAIN ANALYZE, add composite/covering indexes, tune HikariCP pool sizing, and cache hot reads.' },
+              { type: 'Behavioral', question: 'Describe a production incident you resolved under tight time pressure.', referenceAnswer: 'Look for structured root-cause isolation, clear stakeholder communication, rollback strategy, and postmortem prevention.' }
+            ]
+          },
+          {
+            candidateName: 'Priya Nair',
+            matchScore: 67,
+            matchingSkills: 'Java, Spring MVC, MySQL, Git, JUnit',
+            missingSkills: 'Spring Boot 3, Docker, Cloud Deployment',
+            strengths: 'Solid core Java fundamentals and consistent unit testing habits.',
+            weaknesses: 'Needs onboarding on containerization and modern cloud-native tooling.',
+            recommendation: 'Schedule screening call to gauge cloud learning velocity.',
+            finalVerdict: 'Moderate Fit',
+            interviewQuestions: [
+              { type: 'Technical', question: 'What are the key differences between Spring MVC and Spring Boot auto-configuration?', referenceAnswer: 'Spring Boot adds starter POMs, conditional auto-configuration (@ConditionalOnClass), embedded servers, and Actuator.' },
+              { type: 'Behavioral', question: 'Tell me about a time you learned a new technology quickly to unblock a project.', referenceAnswer: 'Look for self-directed learning, practical prototyping, and measurable delivery impact.' }
+            ]
+          },
+          {
+            candidateName: 'Rohan Kapoor',
+            matchScore: 41,
+            matchingSkills: 'HTML, CSS, Basic SQL',
+            missingSkills: 'Java 17, Spring Boot, REST APIs, Microservices, Docker',
+            strengths: 'Clean frontend fundamentals and collaborative teamwork.',
+            weaknesses: 'Lacks required Java and backend engineering experience.',
+            recommendation: 'Hold for frontend-focused roles instead of backend track.',
+            finalVerdict: 'Weak Fit',
+            interviewQuestions: [
+              { type: 'Technical', question: 'Explain how HTTP status codes distinguish client errors from server errors.', referenceAnswer: '4xx indicates client request issues (400, 401, 404); 5xx indicates server-side processing failures (500, 503).' },
+              { type: 'Behavioral', question: 'How do you handle feedback when switching to an unfamiliar tech stack?', referenceAnswer: 'Expect openness to mentorship, structured study, and incremental verification.' }
+            ]
+          }
+        ]
+      };
+      renderDashboard();
+      showToast('Loaded interactive sample report');
+    });
+
+    renderEmptyState();
+    checkHealth();
+  </script>
+</body>
+</html>

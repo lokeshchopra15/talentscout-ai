@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: talentscout-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: GEP_API_KEY
+        sync: false
+      - key: GEP_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai
+      - key: GEP_MODEL_NAME
+        value: gemini-3.5-flash-lite
+      - key: REPORT_DIRECTORY
+        value: /tmp/reports

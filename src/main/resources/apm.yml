@@ -1,0 +1,14 @@
+apm:
+  application-name: recruitment-agent
+  environment: ${APM_ENVIRONMENT:local}
+  enabled: ${APM_ENABLED:true}
+  metrics:
+    resume-processing: true
+    jd-processing: true
+    question-generation: true
+    excel-report-generation: true
+  thresholds:
+    analysis-response-time-ms: 30000
+  tracing:
+    enabled: true
+    sample-rate: 1.0
